@@ -43,7 +43,7 @@ const Void = (() => {
     float b=texture2D(tex,vec2((cell+.5)/168.,(mod(id,ROWS)+.5)/ROWS)).r*255.;
     float e=px*1.4/GAP, ea=N*px/(TAU*max(r,.2))*1.4;
     float len=.34+.56*(b/255.);
-    float tick=smoothstep(0.,e,fr-.05)*smoothstep(0.,e,len-fr)*smoothstep(ea,0.,fc-.2);
+    float tick=smoothstep(0.,e,fr-.05)*smoothstep(0.,e,len-fr)*(1.-smoothstep(0.,ea,fc-.2));
     vec3 col3=b<.5?vec3(.20,.21,.27):(b>=32.&&b<127.)||b==9.||b==10.||b==13.?vec3(.435,.608,1.):b<32.?vec3(.42,.46,.60):vec3(.663,.545,1.);
     col3=mix(col3,vec3(1.,.36,.42)*(.45+.55*b/255.),hurt);
     float beam=.95+.5*sin(a-2.3);       // the side moving towards you is brighter

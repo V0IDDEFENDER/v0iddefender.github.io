@@ -10,3 +10,5 @@ Plain HTML, CSS and JavaScript with no build step. Open `index.html` through any
 - `trash.js`: the trash can scene. Set `DOWNLOAD_URL` there once an installer exists
 - `attack.js`: a condensed copy of MITRE ATT&CK. © The MITRE Corporation. Reproduced and distributed with the permission of The MITRE Corporation.
 - `fonts/`: Anybody and Hanken Grotesk, under the SIL Open Font License
+
+When you change a script or the stylesheet, raise the `?v=` number in `index.html` so that browsers fetch the new copy.
