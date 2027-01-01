@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>V0ID DEFENDER</title>
+<meta name="claude:search" content="Project site for V0ID DEFENDER, an antivirus for Windows 11 that is being built in Python. Drop a file into the giant zero to read its fingerprint, real type and byte pattern in the browser, search malware families in MITRE ATT&CK, and see which parts of the app are written. Dark charcoal page with a black oval zero, blue and violet.">
+<meta name="description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is, without uploading it.">
+<meta property="og:title" content="V0ID DEFENDER">
+<meta property="og:description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is.">
+<meta name="theme-color" content="#1b1c24">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="mark" href="#top">V0ID DEFENDER</a>
+  <nav aria-label="Page">
+    <a href="#decides">How it decides</a>
+    <a href="#parts">Progress</a>
+    <a href="#justice">V0ID JUSTICE</a>
+  </nav>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <h1 aria-label="V0ID DEFENDER">
+    <span class="row" aria-hidden="true"><span>V</span><span class="zero" id="zero"><canvas id="ring"></canvas><b id="prompt">Drop a file in</b></span><span>I</span><span>D</span></span>
+    <span class="second" aria-hidden="true">DEFENDER</span>
+  </h1>
+  <div class="intro">
+    <p class="lead">An antivirus for Windows 11 that shows you its reasons. It’s in development, so there’s nothing to install yet. The zero already works.</p>
+    <div class="try">
+      <p>Give it any file to see what that file really is. Your browser does the reading, and the file never leaves your device.</p>
+      <div class="buttons">
+        <label class="button" for="file">Choose a file</label>
+        <input id="file" type="file">
+        <button id="sample" class="quiet" type="button">Use the harmless test file</button>
+      </div>
+    </div>
+  </div>
+  <div id="report" class="report" aria-live="polite" hidden></div>
+</section>
+
+<section id="decides">
+  <h2>It has to earn the word “malware”</h2>
+  <p class="wide">Plenty of honest programs look odd. So every result carries one of four levels, and the app says which evidence put it there.</p>
+  <dl class="levels">
+    <div style="--w:100%"><dt>Confirmed</dt><dd>The file’s fingerprint matches a known malware sample. Only this level can be quarantined automatically. You’re told when it happens, and you can undo it.</dd></div>
+    <div style="--w:74%"><dt>Likely</dt><dd>Code or text inside the file matches a rule written for a specific malware family. You decide what happens next.</dd></div>
+    <div style="--w:48%"><dt>Suspicious</dt><dd>Several odd traits add up, such as packed code, no signature and a name like invoice.pdf.exe. It might still be harmless.</dd></div>
+    <div style="--w:24%"><dt>Unknown</dt><dd>Nothing bad was found, but nothing vouches for the file either. The app says exactly that.</dd></div>
+  </dl>
+</section>
+
+<section id="parts">
+  <h2>What’s written and what’s next</h2>
+  <p class="wide">A part only moves to “tested” once it has run and passed on a real Windows 11 PC. None has yet.</p>
+  <div id="partlist"></div>
+</section>
+
+<section id="justice" class="justice">
+  <div class="inner">
+    <h2>V0ID JUSTICE follows the evidence, then stops</h2>
+    <p class="wide">This part of the app will keep evidence, look up what’s publicly documented about a threat and prepare a report you can give to the police. It never attacks back, and it never names a person on a hunch.</p>
+    <form id="lookup" role="search">
+      <label for="q">Look up a malware family</label>
+      <input id="q" type="search" value="Emotet" autocomplete="off" spellcheck="false" list="names">
+      <datalist id="names"></datalist>
+    </form>
+    <div id="found" aria-live="polite"></div>
+    <p class="credit">Data from MITRE ATT&amp;CK <span id="ver"></span>. © The MITRE Corporation. Reproduced and distributed with the permission of The MITRE Corporation. MITRE ATT&amp;CK is a registered trademark of The MITRE Corporation.</p>
+  </div>
+</section>
+
+<section id="limits">
+  <h2>Limits, in plain words</h2>
+  <div class="limits">
+    <div>
+      <h3>It will never</h3>
+      <ul>
+        <li>Turn off Microsoft Defender or Windows Firewall</li>
+        <li>Delete your files without asking</li>
+        <li>Run an unknown file on your PC to see what it does</li>
+        <li>Say a threat is gone without checking</li>
+      </ul>
+    </div>
+    <div>
+      <h3>It can’t</h3>
+      <ul>
+        <li>Block a file before Windows opens it, because that takes a signed kernel driver</li>
+        <li>Catch everything, as no antivirus does</li>
+        <li>Replace Microsoft Defender. It’s designed to run beside it</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>V0ID DEFENDER is a personal, non-commercial software project. It isn’t connected to Microsoft or MITRE.</p>
+  <p>This site has no trackers, cookies or uploads.</p>
+</footer>
+<script src="attack.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
