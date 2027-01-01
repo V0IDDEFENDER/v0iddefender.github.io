@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>V0ID DEFENDER</title>
-<meta name="claude:search" content="Project site for V0ID DEFENDER, an antivirus for Windows 11 that is being built in Python. Drop a file into the giant zero to read its fingerprint, real type and byte pattern in the browser, search malware families in MITRE ATT&CK, and see which parts of the app are written. Dark charcoal page with a black oval zero, blue and violet.">
+<meta name="claude:search" content="Project site for V0ID DEFENDER, an antivirus for Windows 11 that is being built in Python. Drop a file into the giant zero to read its fingerprint, real type and byte pattern in the browser, search malware families in MITRE ATT&CK, and see which parts of the app are written. Folders tumble down the page into a trash can at the end, and can be grabbed and saved. Dark charcoal page with a black oval zero, blue and violet.">
 <meta name="description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is, without uploading it.">
 <meta property="og:title" content="V0ID DEFENDER">
 <meta property="og:description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is.">
@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<canvas id="fall" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <header>
   <a class="mark" href="#top">V0ID DEFENDER</a>
@@ -21,6 +22,7 @@
     <a href="#decides">How it decides</a>
     <a href="#parts">Progress</a>
     <a href="#justice">V0ID JUSTICE</a>
+    <a href="#trash">What malware does</a>
   </nav>
 </header>
 
@@ -103,7 +105,21 @@
   <p>V0ID DEFENDER is a personal, non-commercial software project. It isn’t connected to Microsoft or MITRE.</p>
   <p>This site has no trackers, cookies or uploads.</p>
 </footer>
+
+<section id="trash" class="stage" aria-labelledby="trash-title">
+  <canvas id="bin" aria-hidden="true"></canvas>
+  <div class="say" id="say">
+    <h2 id="trash-title">This is what malware/ransomware does to your PC. <span>Do you want that?</span></h2>
+    <div class="buttons">
+      <a class="button" id="download" href="#parts">Download V0ID DEFENDER: coming soon</a>
+      <button class="quiet" id="back" type="button">Bring them back</button>
+    </div>
+    <p id="score">Grab a folder and throw it off the screen to save it.</p>
+  </div>
+</section>
+
 <script src="attack.js"></script>
 <script src="app.js"></script>
+<script src="trash.js"></script>
 </body>
 </html>

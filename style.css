@@ -44,7 +44,7 @@ h1{font-family:Anybody,sans-serif;font-weight:850;container-type:inline-size}
 .mix{display:flex;height:14px;margin:10px 0 8px}.mix i{display:block}
 .report p{color:var(--soft);max-width:72ch;margin-top:22px}
 
-section:not(.hero):not(.justice){padding-block:clamp(56px,7vw,100px)}
+section:not(.hero):not(.justice):not(.stage){padding-block:clamp(56px,7vw,100px)}
 .wide{max-width:64ch;margin-top:18px;color:var(--soft)}
 .levels{margin-top:40px}
 .levels div{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:10px 48px;align-items:center;padding-block:14px}
@@ -72,7 +72,19 @@ label[for=q]{display:block;font-weight:650;margin-bottom:8px}
 .limits ul{padding:0;list-style:none;margin-top:10px}.limits li{padding-block:12px;border-bottom:1px solid var(--line)}
 footer{padding-block:28px 48px;color:var(--soft);font-size:15px;display:flex;flex-wrap:wrap;gap:6px 36px;justify-content:space-between}
 
+#fall{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.stage{position:relative;width:100%;height:max(100svh,680px);padding:0;overflow:clip;background:linear-gradient(var(--char),#000 92%)}
+#bin{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.say{position:absolute;left:50%;top:17%;translate:-50% 0;width:min(760px,100% - 36px);text-align:center;pointer-events:none}
+.say h2{max-width:none;font-size:clamp(27px,4.1vw,50px)}
+.say h2 span{display:block}
+.say .buttons{justify-content:center;margin-top:26px}
+.say .buttons>*{pointer-events:auto}
+.say .button{text-decoration:none}.say .quiet{background:var(--char)}
+.say p{margin-top:16px;color:var(--soft)}
+
 @media(max-width:760px){
+  .say{top:9%}.say h2{font-size:min(6.1vw,38px)}.say .button{font-size:16px;padding-inline:14px}
   body{font-size:16px}
   .intro,.limits,.levels div{grid-template-columns:1fr}
   .facts{grid-template-columns:1fr 1fr}
