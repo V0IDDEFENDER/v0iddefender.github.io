@@ -5,52 +5,8 @@ const COLORS = ['#4a4d5c', '#6f9bff', '#7a7f95', '#a98bff']; // empty, text, con
 const byteClass = b => b === 0 ? 0 : b >= 32 && b < 127 || b === 9 || b === 10 || b === 13 ? 1 : b < 32 || b === 127 ? 2 : 3;
 const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
 
-/* ---------- the zero ---------- */
-const canvas = $('ring'), ctx = canvas.getContext('2d');
-const RINGS = 4, SEGMENTS = 168;
-let cells = null, progress = 1, hover = false, frame = 0;
-
-function sampleBytes(bytes) {
-  const n = RINGS * SEGMENTS, out = new Uint8Array(n);
-  for (let i = 0; i < n; i++) out[i] = bytes.length ? bytes[Math.floor(i * bytes.length / n)] : 0;
-  return out;
-}
-
-function draw() {
-  const r = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-  if (!r.width) return;
-  canvas.width = r.width * dpr; canvas.height = r.height * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cx = r.width / 2, cy = r.height / 2, band = r.width * .2;
-  const ox = r.width / 2 - 2, oy = r.height / 2 - 2;
-  ctx.fillStyle = '#000';
-  ctx.beginPath(); ctx.ellipse(cx, cy, ox, oy, 0, 0, 7); ctx.fill();
-  const shown = Math.floor(RINGS * SEGMENTS * progress), step = band / RINGS;
-  for (let i = 0; i < shown; i++) {
-    const ring = Math.floor(i / SEGMENTS), a = (i % SEGMENTS) / SEGMENTS * Math.PI * 2 - Math.PI / 2;
-    const b = cells[i], k = ring * step, len = step * (.35 + .6 * (b / 255));
-    const c = Math.cos(a), s = Math.sin(a);
-    ctx.strokeStyle = COLORS[byteClass(b)];
-    ctx.lineWidth = Math.max(1, r.width / 210);
-    ctx.beginPath();
-    ctx.moveTo(cx + c * (ox - k), cy + s * (oy - k));
-    ctx.lineTo(cx + c * (ox - k - len), cy + s * (oy - k - len));
-    ctx.stroke();
-  }
-  if (hover) {
-    ctx.strokeStyle = '#eceef6'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.ellipse(cx, cy, ox - 1, oy - 1, 0, 0, 7); ctx.stroke();
-  }
-}
-
-function feed(bytes) {
-  cells = sampleBytes(bytes);
-  cancelAnimationFrame(frame);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { progress = 1; draw(); return; }
-  const t0 = performance.now();
-  const tick = t => { progress = Math.min(1, Math.max(0, (t - t0) / 900)); draw(); if (progress < 1) frame = requestAnimationFrame(tick); };
-  frame = requestAnimationFrame(tick);
-}
+const feed = bytes => Void.feed(bytes, true);
+let hover = false;
 
 /* ---------- reading a file ---------- */
 const starts = (b, ...sig) => sig.every((v, i) => v === null || b[i] === v);
@@ -103,18 +59,47 @@ function measure(bytes) {
   return { entropy: Math.abs(entropy), mix };
 }
 
+const entropyOf = b => { const { entropy } = measure(b); return entropy; };
+
+// Windows programs: read the header by hand, without ever running anything.
+function readProgram(b) {
+  try {
+    const v = new DataView(b.buffer, b.byteOffset, b.byteLength), pe = v.getUint32(60, true), opt = pe + 24, wide = v.getUint16(opt, true) === 0x20B;
+    const dirs = opt + (wide ? 112 : 96), n = Math.min(v.getUint16(pe + 6, true), 40), table = opt + v.getUint16(pe + 20, true), parts = [];
+    for (let i = 0; i < n; i++) {
+      const at = table + i * 40, len = v.getUint32(at + 16, true), from = v.getUint32(at + 20, true), flags = v.getUint32(at + 36, true);
+      const name = ascii(b, at, 8).replace(/\0.*$/s, '').replace(/[^\x20-\x7e]/g, '?'), body = b.subarray(from, from + Math.min(len, 4194304));
+      parts.push({ name: name || '(no name)', len, entropy: entropyOf(body), runs: !!(flags & 0x20000000), both: !!(flags & 0x20000000) && flags >>> 31 === 1 });
+    }
+    return { bits: wide ? 64 : 32, dll: !!(v.getUint16(pe + 22, true) & 0x2000), signed: v.getUint32(dirs + 36, true) > 0, net: v.getUint32(dirs + 116, true) > 0, parts };
+  } catch { return null; }
+}
+function addresses(b) {
+  const text = new TextDecoder('latin1').decode(b.subarray(0, 16777216)), seen = new Set();
+  for (const m of text.matchAll(/https?:\/\/([a-z0-9.-]{4,80}\.[a-z]{2,12})(?=[^a-z0-9.-]|$)/gi)) { seen.add(m[1].toLowerCase()); if (seen.size >= 40) break; }
+  return [...seen].filter(h => !/(^|\.)(w3\.org|openxmlformats\.org|xmlsoap\.org|purl\.org|digicert\.com|verisign\.com|sectigo\.com|globalsign\.(com|net)|adobe\.com)$/.test(h)).slice(0, 12);
+}
+function portrait(b) { // one pixel per sampled byte, in file order
+  const c = el('canvas', null, 'portrait'), w = c.width = innerWidth < 760 ? 120 : 256, h = c.height = Math.max(1, Math.min(40, Math.ceil(b.length / w))), g = c.getContext('2d'), img = g.createImageData(w, h);
+  const rgb = [[38, 40, 51], [111, 155, 255], [122, 127, 149], [169, 139, 255]], n = w * h, few = b.length <= n;
+  for (let i = 0; i < n; i++) { const at = few ? i : Math.floor(i * b.length / n); if (at >= b.length) break; const v = b[at], k = .45 + .55 * v / 255; rgb[byteClass(v)].forEach((x, j) => { img.data[i * 4 + j] = x * k; }); img.data[i * 4 + 3] = 255; }
+  g.putImageData(img, 0, 0); c.setAttribute('role', 'img'); c.setAttribute('aria-label', 'Picture of the file’s bytes from start to end'); return c;
+}
+
 function examine(name, bytes) {
   const [type, allowed] = realType(bytes), bits = name.toLowerCase().split('.'), ext = bits.length > 1 ? bits.at(-1) : '';
   const notes = [];
   const isTest = bytes.length <= 128 && ascii(bytes, 0, bytes.length).startsWith(TEST);
   if (isTest) notes.push('This is the EICAR test file. It’s harmless, and security software agrees to detect it so that people can check their protection works.');
-  const program = /program|shortcut/.test(type);
-  if (allowed && ext && !allowed.split(' ').includes(ext)) notes.push(program && !RUNS.has(ext)
+  const runnable = /program|shortcut/.test(type);
+  if (allowed && ext && !allowed.split(' ').includes(ext)) notes.push(runnable && !RUNS.has(ext)
     ? `The name ends in .${ext}, but the contents are a ${type}. Don’t open it unless you know why.`
     : `The name ends in .${ext}, but the contents look like this: ${type}. That can be innocent, for example after a renaming.`);
   if (bits.length > 2 && RUNS.has(ext) && DOCS.has(bits.at(-2))) notes.push(`It has two endings. “.${bits.at(-2)}” makes it look like a document, but Windows would run it as .${ext}.`);
   if (/[\u202A-\u202E\u2066-\u2069]/.test(name)) notes.push('The name contains a hidden character that reverses text, a trick used to disguise a file’s real ending.');
-  return { type, notes, isTest, ...measure(bytes) };
+  const program = type === 'Windows program' ? readProgram(bytes) : null;
+  if (program?.parts.some(p => p.both)) notes.push('Part of this program can rewrite itself while it runs. Some protectors and game tools do this, and so does a lot of malware.');
+  return { type, notes, isTest, program, hosts: addresses(bytes), ...measure(bytes) };
 }
 
 const meaning = (e, n) => n < 256 ? 'Too short for this to mean much' : e > 7.5 ? 'Compressed or encrypted, which is normal for archives, photos and video' : e > 6 ? 'Dense, as most programs are' : 'Ordinary, readable structure';
@@ -138,7 +123,16 @@ async function inspect(name, buffer) {
   const mix = fact(dl, 'What the bytes are', '', 'full'), bar = el('div', null, 'mix');
   r.mix.forEach((p, i) => { const s = el('i'); s.style.cssText = `width:${p * 100}%;background:${COLORS[i]}`; bar.append(s); });
   const names = ['empty', 'readable text', 'control codes', 'other data'];
-  mix.lastChild.append(bar, el('span', r.mix.map((p, i) => [p, names[i]]).filter(x => x[0] >= .005).map(x => `${Math.round(x[0] * 100)}% ${x[1]}`).join(', ') || 'No bytes'));
+  mix.lastChild.append(portrait(bytes), bar, el('span', r.mix.map((p, i) => [p, names[i]]).filter(x => x[0] >= .005).map(x => `${Math.round(x[0] * 100)}% ${x[1]}`).join(', ') || 'No bytes'));
+  if (r.program) {
+    const q = r.program;
+    fact(dl, 'Kind of program', `${q.bits}-bit ${q.dll ? 'library' : 'app'}${q.net ? ', made with .NET' : ''}`);
+    fact(dl, 'Signature', q.signed ? 'There is one, but this page can’t check it’s genuine' : 'None. Plenty of small, honest programs have none');
+    fact(dl, 'Sections inside', String(q.parts.length));
+    const box = fact(dl, 'How dense each section is', '', 'full').lastChild;
+    q.parts.forEach(p => { const row = el('div', null, 'sect'), i = el('i'); i.style.width = `${p.entropy / 8 * 100}%`; if (p.entropy > 7.2 && p.runs) i.className = 'hot'; const track = el('span', null, 'track'); track.append(i); row.append(el('span', p.name), track, el('span', p.runs ? 'code' : 'data')); box.append(row); });
+  }
+  if (r.hosts.length) fact(dl, 'Web addresses written inside', r.hosts.join(', '), 'full');
   fact(dl, 'Fingerprint (SHA-256)', hash || 'Your browser only calculates this on a secure (https) page', 'full');
   box.append(dl);
   const p = el('p', 'This page describes a file. It can’t tell you whether the file is safe. ');
@@ -162,13 +156,14 @@ async function take(file) {
 $('file').addEventListener('change', e => { take(e.target.files[0]); e.target.value = ''; });
 $('zero').addEventListener('click', () => $('file').click());
 $('sample').addEventListener('click', () => inspect('test-file.txt', new TextEncoder().encode(TEST).buffer));
-addEventListener('dragover', e => { e.preventDefault(); if (!hover) { hover = true; $('prompt').textContent = 'Let go'; draw(); } });
-addEventListener('dragleave', e => { if (!e.relatedTarget) { hover = false; $('prompt').textContent = 'Drop a file in'; draw(); } });
-addEventListener('drop', e => { e.preventDefault(); hover = false; $('prompt').textContent = ''; draw(); take(e.dataTransfer.files[0]); });
+addEventListener('dragover', e => { e.preventDefault(); if (!hover) { hover = true; $('prompt').textContent = 'Let go'; Void.hover(true); } });
+addEventListener('dragleave', e => { if (!e.relatedTarget) { hover = false; $('prompt').textContent = 'Drop a file in'; Void.hover(false); } });
+addEventListener('drop', e => { e.preventDefault(); hover = false; $('prompt').textContent = ''; Void.hover(false); take(e.dataTransfer.files[0]); });
 
 // Until a file arrives, the ring shows the bytes of this page's own text.
-cells = sampleBytes(new TextEncoder().encode(document.documentElement.outerHTML));
-new ResizeObserver(draw).observe(canvas);
+Void.feed(new TextEncoder().encode(document.documentElement.outerHTML));
+$('zero').addEventListener('pointerenter', () => Void.hover(true));
+$('zero').addEventListener('pointerleave', () => Void.hover(false));
 
 /* ---------- progress: edit the last value as parts move on ---------- */
 const PARTS = [

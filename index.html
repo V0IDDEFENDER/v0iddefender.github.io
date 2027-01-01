@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>V0ID DEFENDER</title>
-<meta name="claude:search" content="Project site for V0ID DEFENDER, an antivirus for Windows 11 that is being built in Python. Drop a file into the giant zero to read its fingerprint, real type and byte pattern in the browser, search malware families in MITRE ATT&CK, and see which parts of the app are written. Folders tumble down the page into a trash can at the end, and can be grabbed and saved. Dark charcoal page with a black oval zero, blue and violet.">
+<meta name="claude:search" content="Project site for V0ID DEFENDER, an antivirus for Windows 11 that is being built in Python. Drop a file into the giant zero to read its fingerprint, real type and byte pattern in the browser, judge six suspicious files, check a link for scam tricks, simulate ransomware on the page, search malware families in MITRE ATT&CK, and see which parts of the app are written. Folders tumble down the page into a trash can at the end, and can be grabbed and saved. Dark charcoal page with a black oval zero, blue and violet.">
 <meta name="description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is, without uploading it.">
 <meta property="og:title" content="V0ID DEFENDER">
 <meta property="og:description" content="An antivirus for Windows 11, built in the open. Drop a file into the zero and see what it really is.">
+<meta property="og:image" content="https://v0iddefender.github.io/og.png">
+<meta property="og:url" content="https://v0iddefender.github.io/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#1b1c24">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
@@ -16,13 +19,18 @@
 <body>
 <canvas id="fall" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
+<div id="ransom" role="alertdialog" aria-labelledby="ransomcount" aria-describedby="ransomtext" hidden>
+  <div><b id="ransomcount"></b><p id="ransomtext"></p></div>
+  <button id="restore" class="button" type="button">Restore from the copy</button>
+</div>
 <header>
   <a class="mark" href="#top">V0ID DEFENDER</a>
   <nav aria-label="Page">
-    <a href="#decides">How it decides</a>
+    <a href="#play">Play</a>
+    <a href="#links">Check a link</a>
     <a href="#parts">Progress</a>
     <a href="#justice">V0ID JUSTICE</a>
-    <a href="#trash">What malware does</a>
+    <a href="#trash">The trash can</a>
   </nav>
 </header>
 
@@ -33,7 +41,7 @@
     <span class="second" aria-hidden="true">DEFENDER</span>
   </h1>
   <div class="intro">
-    <p class="lead">An antivirus for Windows 11 that shows you its reasons. It’s in development, so there’s nothing to install yet. The zero already works.</p>
+    <p class="lead">An antivirus for Windows 11 that shows you its reasons. It’s in development, so there’s nothing to install yet. Everything on this page already works.</p>
     <div class="try">
       <p>Give it any file to see what that file really is. Your browser does the reading, and the file never leaves your device.</p>
       <div class="buttons">
@@ -46,6 +54,14 @@
   <div id="report" class="report" aria-live="polite" hidden></div>
 </section>
 
+<section id="play" class="play">
+  <div>
+    <h2>Could you do its job?</h2>
+    <p class="wide">Six files just landed on your PC. Some are traps, and some only look scary. Let each one run, or lock it away.</p>
+  </div>
+  <div id="case" class="case" aria-live="polite"></div>
+</section>
+
 <section id="decides">
   <h2>It has to earn the word “malware”</h2>
   <p class="wide">Plenty of honest programs look odd. So every result carries one of four levels, and the app says which evidence put it there.</p>
@@ -55,6 +71,31 @@
     <div style="--w:48%"><dt>Suspicious</dt><dd>Several odd traits add up, such as packed code, no signature and a name like invoice.pdf.exe. It might still be harmless.</dd></div>
     <div style="--w:24%"><dt>Unknown</dt><dd>Nothing bad was found, but nothing vouches for the file either. The app says exactly that.</dd></div>
   </dl>
+</section>
+
+<section id="links" class="links">
+  <h2>Got a weird link? Check it here</h2>
+  <p class="wide">Paste a link from a message or email. Your browser takes the address apart and looks for tricks. It never opens the link or sends it anywhere.</p>
+  <form id="linkform">
+    <label for="link">Link to check</label>
+    <input id="link" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="https://www.paypal.com.account-verify.example/login">
+  </form>
+  <div class="tries"><span>Or try</span>
+    <button type="button" data-link="https://rnicrosoft.com/login">rnicrosoft.com</button>
+    <button type="button" data-link="https://google.com@198.51.100.7/prize">google.com@198…</button>
+    <button type="button" data-link="http://free-nitro-gift-discord.example/claim.exe">free nitro</button>
+    <button type="button" data-link="https://github.com/V0IDDEFENDER">github.com</button>
+  </div>
+  <div id="linkout" aria-live="polite"></div>
+</section>
+
+<section id="attack" class="attack">
+  <div class="inner">
+    <h2>See what ransomware feels like</h2>
+    <p class="wide">Press the button and this page gets scrambled in front of you, the way ransomware scrambles files. It’s only a simulation. It touches nothing on your device, and one click undoes it.</p>
+    <button id="hit" class="boom" type="button">Attack this page</button>
+    <p id="after" aria-live="polite"></p>
+  </div>
 </section>
 
 <section id="parts">
@@ -118,8 +159,10 @@
   </div>
 </section>
 
+<script src="void.js"></script>
 <script src="attack.js"></script>
 <script src="app.js"></script>
+<script src="play.js"></script>
 <script src="trash.js"></script>
 </body>
 </html>
